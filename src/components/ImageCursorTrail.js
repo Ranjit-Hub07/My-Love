@@ -23,17 +23,44 @@ export default function ImageCursorTrail({ containerRef }) {
     const distanceThreshold = 75; // Distance in pixels to move before spawning next image
     let imgIndex = 0;
 
+    const spawnImage = (x, y) => {
+      const id = Date.now() + Math.random().toString(36).substring(2, 9);
+      const rotation = -20 + Math.random() * 40; // angle between -20 and 20
+      const size = 110 + Math.random() * 40; // size between 110px and 150px
+      const imgUrl = TRAIL_IMAGES[imgIndex % TRAIL_IMAGES.length];
+      imgIndex++;
+
+      const newImage = {
+        id,
+        x,
+        y,
+        imgUrl,
+        rotationStyle: `${rotation}deg`,
+        style: {
+          left: `${x}px`,
+          top: `${y}px`,
+          width: `${size}px`,
+          height: `${size}px`,
+        },
+      };
+
+      setImages((prev) => [...prev, newImage]);
+
+      // Auto remove image after its animation completes (1000ms)
+      setTimeout(() => {
+        setImages((prev) => prev.filter((img) => img.id !== id));
+      }, 1000);
+    };
+
     const handleMouseMove = (e) => {
       const rect = container.getBoundingClientRect();
       const x = e.clientX - rect.left;
       const y = e.clientY - rect.top;
 
-      // Calculate distance moved from last image placement
       const dx = x - lastX;
       const dy = y - lastY;
       const distance = Math.sqrt(dx * dx + dy * dy);
 
-      // Initialize last position on first move
       if (lastX === 0 && lastY === 0) {
         lastX = x;
         lastY = y;
@@ -41,41 +68,53 @@ export default function ImageCursorTrail({ containerRef }) {
       }
 
       if (distance > distanceThreshold) {
-        const id = Date.now() + Math.random().toString(36).substring(2, 9);
-        const rotation = -20 + Math.random() * 40; // angle between -20 and 20
-        const size = 110 + Math.random() * 40; // size between 110px and 150px
-        const imgUrl = TRAIL_IMAGES[imgIndex % TRAIL_IMAGES.length];
-        imgIndex++;
-
-        const newImage = {
-          id,
-          x,
-          y,
-          imgUrl,
-          rotationStyle: `${rotation}deg`,
-          style: {
-            left: `${x}px`,
-            top: `${y}px`,
-            width: `${size}px`,
-            height: `${size}px`,
-          },
-        };
-
-        setImages((prev) => [...prev, newImage]);
-
+        spawnImage(x, y);
         lastX = x;
         lastY = y;
+      }
+    };
 
-        // Auto remove image after its animation completes (1000ms)
-        setTimeout(() => {
-          setImages((prev) => prev.filter((img) => img.id !== id));
-        }, 1000);
+    const handleTouchStart = (e) => {
+      if (e.touches.length === 0) return;
+      const touch = e.touches[0];
+      const rect = container.getBoundingClientRect();
+      const x = touch.clientX - rect.left;
+      const y = touch.clientY - rect.top;
+
+      // Reset last position
+      lastX = x;
+      lastY = y;
+
+      // Spawn immediately on touch start
+      spawnImage(x, y);
+    };
+
+    const handleTouchMove = (e) => {
+      if (e.touches.length === 0) return;
+      const touch = e.touches[0];
+      const rect = container.getBoundingClientRect();
+      const x = touch.clientX - rect.left;
+      const y = touch.clientY - rect.top;
+
+      const dx = x - lastX;
+      const dy = y - lastY;
+      const distance = Math.sqrt(dx * dx + dy * dy);
+
+      if (distance > distanceThreshold) {
+        spawnImage(x, y);
+        lastX = x;
+        lastY = y;
       }
     };
 
     container.addEventListener('mousemove', handleMouseMove);
+    container.addEventListener('touchstart', handleTouchStart, { passive: true });
+    container.addEventListener('touchmove', handleTouchMove, { passive: true });
+
     return () => {
       container.removeEventListener('mousemove', handleMouseMove);
+      container.removeEventListener('touchstart', handleTouchStart);
+      container.removeEventListener('touchmove', handleTouchMove);
     };
   }, [containerRef]);
 

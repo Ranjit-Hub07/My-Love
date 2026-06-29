@@ -45,11 +45,24 @@ export default function Home() {
     });
   }, []);
 
-  const handleNoHover = () => {
-    // Move all over the page
-    const padding = 100;
-    const x = Math.random() * (window.innerWidth - padding * 2) - (window.innerWidth / 2) + padding;
-    const y = Math.random() * (window.innerHeight - padding * 2) - (window.innerHeight / 2) + padding;
+  const handleNoHover = (e) => {
+    if (e && typeof e.preventDefault === 'function') {
+      if (e.cancelable) {
+        e.preventDefault();
+      }
+    }
+
+    const isMobile = typeof window !== 'undefined' && window.innerWidth < 768;
+    const buttonSize = isMobile ? 96 : 176; // Match w-24 (96px) on mobile and w-44 (176px) on desktop
+    const padding = isMobile ? 15 : 60; // Margin from screen boundaries
+
+    const maxTranslationX = (window.innerWidth - buttonSize) / 2 - padding;
+    const maxTranslationY = (window.innerHeight - buttonSize) / 2 - padding;
+
+    // Restrict translation within safety bounds to avoid off-screen overflow and stutters
+    const x = (Math.random() * 2 - 1) * Math.max(0, maxTranslationX);
+    const y = (Math.random() * 2 - 1) * Math.max(0, maxTranslationY);
+
     setNoButtonPos({ x, y });
   };
 
