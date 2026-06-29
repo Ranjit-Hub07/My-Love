@@ -4,12 +4,14 @@ import React, { useEffect, useState, useRef } from 'react';
 import confetti from 'canvas-confetti';
 import emailjs from '@emailjs/browser';
 import FallingHearts from '@/components/FallingHearts';
+import ImageCursorTrail from '@/components/ImageCursorTrail';
 import { animate } from 'animejs';
 import { motion } from 'framer-motion';
 
 export default function Home() {
   const [noButtonPos, setNoButtonPos] = useState({ x: 0, y: 0 });
   const [isAccepted, setIsAccepted] = useState(false);
+  const heroRef = useRef(null);
 
   useEffect(() => {
     // Immediate visibility fix
@@ -130,7 +132,8 @@ export default function Home() {
 
         <main>
           {/* Hero Section */}
-          <section className="relative min-h-[90vh] md:min-h-screen flex items-center justify-center overflow-hidden pt-20" id="story">
+          <section ref={heroRef} className="relative min-h-[90vh] md:min-h-screen flex items-center justify-center overflow-hidden pt-20" id="story">
+            <ImageCursorTrail containerRef={heroRef} />
             <div className="absolute inset-0 z-0">
               <img className="w-full h-full object-cover scale-110 opacity-30 blur-sm" alt="Romantic Background" src="https://lh3.googleusercontent.com/aida-public/AB6AXuCsU47r1_F3-i-cO0qODd6zg8-yRvuChZAvxK7o5DPtyTG1gHrdxIq95m9gpi1WZwmqjEofAwB8p-QV2gJRPypABdcjgsfsLti0omPZMYxGxWfKSSv3a-FaiOjQoXdmdt9hyTwz2S0yCuuN8ijRotsZEuTaz1DZN3usugZ6uZXNVbcElksAuLDud0QotX9nBTzvfnhKirw_ToDhm_fTTHKn-zChVcilh4IwJw7m3Khv_qdNiOekPoilnNDY_MIJ3jMt0u34xj1Xdb0" />
               <div className="absolute inset-0 bg-gradient-to-b from-[#fbf9f5]/0 via-[#fbf9f5]/40 to-[#fbf9f5]"></div>

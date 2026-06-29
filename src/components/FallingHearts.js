@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from 'react';
 
-const EMOJIS = ['❤️', '💖', '💗', '💓', '💕', '💝'];
+const EMOJIS = ['❤️', '💖', '💗', '💓', '💕', '💝', '🌸'];
 
 export default function FallingHearts({ count = 28 }) {
   const [hearts, setHearts] = useState([]);
